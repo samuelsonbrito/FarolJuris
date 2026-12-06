@@ -12,6 +12,9 @@ use App\Services\Djen\Contracts\ComunicacaoGateway;
 use App\Services\Djen\DjenClient;
 use App\Services\Djen\Gateways\DjenApiGateway;
 use App\Services\Djen\Gateways\FakeComunicacaoGateway;
+use App\Services\IA\Contracts\VerificadorChaveIA;
+use App\Services\IA\VerificadorChaveAnthropic;
+use App\Services\IA\VerificadorChaveFake;
 use App\Services\RaioX\ClassificadorIA;
 use App\Services\RaioX\ClassificadorRegras;
 use App\Services\RaioX\ClaudeModelo;
@@ -52,7 +55,13 @@ class AppServiceProvider extends ServiceProvider
         ));
 
         // Raio-X: classificação das decisões (Claude pela API da Anthropic, ou regras fixas sem custo).
-        $this->app->bind(ModeloLinguagem::class, fn ($app): ModeloLinguagem => new ClaudeModelo((array) $app['config']->get('raiox.ia')));
+        // Sem parâmetro, usa a chave da plataforma; `make(ModeloLinguagem::class, ['api_key' => ...])` usa a da conta.
+        $this->app->bind(ModeloLinguagem::class, fn ($app, array $params = []): ModeloLinguagem => new ClaudeModelo(
+            array_replace((array) $app['config']->get('raiox.ia'), array_key_exists('api_key', $params) ? ['api_key' => $params['api_key']] : []),
+        ));
+        $this->app->bind(VerificadorChaveIA::class, fn ($app): VerificadorChaveIA => $app['config']->get('raiox.ia.driver') === 'fake'
+            ? new VerificadorChaveFake
+            : new VerificadorChaveAnthropic);
         // Uma instância por requisição: as médias do histórico são lidas uma vez por lista.
         $this->app->scoped(ProgressoRaioX::class);
         $this->app->bind(ClassificadorDecisoes::class, fn ($app): ClassificadorDecisoes => match ($app['config']->get('raiox.ia.driver')) {

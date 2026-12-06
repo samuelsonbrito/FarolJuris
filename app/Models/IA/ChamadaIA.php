@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $relatorio_id
  * @property string $finalidade
  * @property string $modelo
+ * @property string $origem_chave `propria` (chave da conta) ou `plataforma`
  * @property int $tokens_entrada
  * @property int $tokens_cache_leitura
  * @property int $tokens_cache_escrita
@@ -32,7 +33,7 @@ class ChamadaIA extends Model
     protected $table = 'ia_chamadas';
 
     protected $fillable = [
-        'relatorio_id', 'finalidade', 'modelo', 'tokens_entrada', 'tokens_cache_leitura', 'tokens_cache_escrita',
+        'relatorio_id', 'finalidade', 'modelo', 'origem_chave', 'tokens_entrada', 'tokens_cache_leitura', 'tokens_cache_escrita',
         'tokens_saida', 'custo_usd', 'cotacao_usd_brl', 'custo_brl', 'resultado', 'duracao_ms',
     ];
 

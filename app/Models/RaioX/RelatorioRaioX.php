@@ -25,9 +25,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $custo_variavel
  * @property string|null $honorario_medio
  * @property string|null $ia_modelo
+ * @property string|null $ia_chave `propria` (chave da conta) ou `plataforma`
  * @property int $ia_tokens_entrada
  * @property int $ia_tokens_saida
  * @property string|null $erro
+ * @property string|null $erro_usuario Mensagem de falha que a conta pode ver
  * @property CarbonInterface|null $iniciado_em
  * @property CarbonInterface|null $coleta_concluida_em
  * @property int $paginas_total
@@ -46,8 +48,8 @@ class RelatorioRaioX extends Model
 
     protected $fillable = [
         'oab', 'uf', 'nome_advogado', 'inicio', 'fim', 'status', 'etapa', 'publicacoes_total', 'processos_total',
-        'custo_mensal', 'custo_variavel', 'honorario_medio', 'ia_modelo', 'ia_tokens_entrada', 'ia_tokens_saida',
-        'erro', 'gerado_em', 'liberado_em', 'liberado_por', 'iniciado_em', 'coleta_concluida_em',
+        'custo_mensal', 'custo_variavel', 'honorario_medio', 'ia_modelo', 'ia_chave', 'ia_tokens_entrada', 'ia_tokens_saida',
+        'erro', 'erro_usuario', 'gerado_em', 'liberado_em', 'liberado_por', 'iniciado_em', 'coleta_concluida_em',
         'paginas_total', 'paginas_coletadas', 'classificar_total', 'classificados',
     ];
 

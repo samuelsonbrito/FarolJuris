@@ -3,6 +3,7 @@
 namespace App\Jobs\RaioX;
 
 use App\Models\RaioX\ProcessoRaioX;
+use App\Services\IA\ChaveIARecusadaException;
 use App\Services\RaioX\GeradorRaioX;
 use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -30,8 +31,16 @@ class ClassificarProcessoRaioXJob implements ShouldQueue
 
         $processo = ProcessoRaioX::query()->find($this->processoId);
 
-        if ($processo !== null) {
+        if ($processo === null) {
+            return;
+        }
+
+        try {
             $gerador->classificarProcesso($processo);
+        } catch (ChaveIARecusadaException $e) {
+            // Chave recusada ou sem crédito: os demais processos falhariam igual.
+            $this->batch()?->cancel();
+            $gerador->falharPorChave($processo->relatorio_id, $e);
         }
     }
 }

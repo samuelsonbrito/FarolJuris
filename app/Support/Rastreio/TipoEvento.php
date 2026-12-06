@@ -67,6 +67,12 @@ final class TipoEvento
 
     public const ADMIN_REMOVIDO = 'admin.removido';
 
+    public const CHAVE_IA_ATUALIZADA = 'chave_ia.atualizada';
+
+    public const CHAVE_IA_REMOVIDA = 'chave_ia.removida';
+
+    public const USUARIO_ATUALIZADO = 'usuario.atualizado';
+
     /** @var array<string, string> */
     public const ROTULOS = [
         self::PAGINA_VISTA => 'Página vista',
@@ -100,6 +106,9 @@ final class TipoEvento
         self::RAIOX_LIBERADO => 'Raio-X liberado',
         self::ADMIN_PROMOVIDO => 'Acesso de administrador concedido',
         self::ADMIN_REMOVIDO => 'Acesso de administrador removido',
+        self::CHAVE_IA_ATUALIZADA => 'Chave da IA salva',
+        self::CHAVE_IA_REMOVIDA => 'Chave da IA removida',
+        self::USUARIO_ATUALIZADO => 'Conta alterada pelo admin',
     ];
 
     public static function rotulo(string $tipo): string

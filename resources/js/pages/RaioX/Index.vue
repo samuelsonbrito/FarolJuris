@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Head, Link, useForm, usePoll } from '@inertiajs/vue3';
-import { ScanSearch, Send } from '@lucide/vue';
+import { KeyRound, ScanSearch, Send } from '@lucide/vue';
 import { computed, watch } from 'vue';
 import EstadoVazio from '@/components/EstadoVazio.vue';
 import BarraProgresso from '@/components/raiox/BarraProgresso.vue';
 import InputError from '@/components/InputError.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,7 +21,12 @@ const props = defineProps<{
     relatorios: RelatorioRaioX[];
     ufs: string[];
     meses: number;
+    chaveIA: { obrigatoria: boolean; configurada: boolean };
 }>();
+
+const semChave = computed(
+    () => props.chaveIA.obrigatoria && !props.chaveIA.configurada,
+);
 
 // Atualiza o progresso enquanto algum Raio-X está em processamento.
 const emAndamento = computed(() =>
@@ -71,6 +77,22 @@ const selectClass =
             </p>
         </header>
 
+        <Alert v-if="semChave" data-testid="aviso-chave-ia">
+            <KeyRound class="size-4" aria-hidden="true" />
+            <AlertTitle>Cadastre sua chave da Anthropic</AlertTitle>
+            <AlertDescription>
+                <p>
+                    Sua conta usa a própria chave da IA no Raio-X.
+                    <Link
+                        :href="route('chave-ia.edit')"
+                        class="font-medium underline underline-offset-2"
+                        >Cadastrar a chave</Link
+                    >
+                    para poder pedir.
+                </p>
+            </AlertDescription>
+        </Alert>
+
         <form
             class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs"
             @submit.prevent="solicitar"
@@ -105,7 +127,7 @@ const selectClass =
                 <div class="col-span-2 sm:col-span-1">
                     <Button
                         type="submit"
-                        :disabled="form.processing"
+                        :disabled="form.processing || semChave"
                         data-testid="solicitar-raiox"
                     >
                         <Send class="size-4" aria-hidden="true" />
@@ -180,6 +202,13 @@ const selectClass =
                         class="w-full sm:ml-auto sm:w-80"
                         :progresso="r.progresso"
                     />
+                    <p
+                        v-else-if="r.status === 'falhou' && r.erroUsuario"
+                        class="w-full text-sm text-destructive sm:ml-auto sm:w-auto sm:max-w-md"
+                        data-testid="erro-raiox"
+                    >
+                        {{ r.erroUsuario }}
+                    </p>
                     <p v-else class="ml-auto text-xs text-muted-foreground">
                         Aparece aqui quando estiver pronto.
                     </p>

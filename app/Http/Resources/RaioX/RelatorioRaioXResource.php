@@ -43,11 +43,17 @@ class RelatorioRaioXResource extends JsonResource
             // Barra de progresso enquanto processa (nulo nos demais status).
             'progresso' => app(ProgressoRaioX::class)->de($r),
             'duracaoSegundos' => $r->iniciado_em && $r->gerado_em ? (int) $r->iniciado_em->diffInSeconds($r->gerado_em) : null,
-            'usuario' => $this->when($admin, fn () => ['id' => $r->user->id, 'nome' => $r->user->name, 'email' => $r->user->email]),
+            // Motivo da falha que a própria conta pode ver (ex.: chave da IA recusada).
+            'erroUsuario' => $r->erro_usuario,
+            'usuario' => $this->when($admin, fn () => [
+                'id' => $r->user->id, 'nome' => $r->user->name, 'email' => $r->user->email,
+                'externo' => $r->user->externo, 'temChaveIA' => $r->user->temChaveIA(),
+            ]),
             'pendentes' => $this->when($admin, fn () => $r->processos()->where('precisa_conferencia', true)->count()),
             'erro' => $this->when($admin, fn () => $r->erro),
             'ia' => $this->when($admin, fn () => [
                 'modelo' => $r->ia_modelo,
+                'chave' => $r->ia_chave,
                 'tokensEntrada' => $r->ia_tokens_entrada,
                 'tokensSaida' => $r->ia_tokens_saida,
                 'custoUsd' => round((float) ChamadaIA::query()->where('relatorio_id', $r->id)->sum('custo_usd'), 4),

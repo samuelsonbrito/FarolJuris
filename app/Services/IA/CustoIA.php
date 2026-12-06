@@ -27,7 +27,7 @@ final class CustoIA
         return ['usd' => round($usd, 6), 'brl' => round($usd * $cotacao, 6), 'cotacao' => $cotacao];
     }
 
-    public function registrar(UsoIA $uso, ?int $relatorioId, string $finalidade = 'raiox_classificacao'): ChamadaIA
+    public function registrar(UsoIA $uso, ?int $relatorioId, string $finalidade = 'raiox_classificacao', string $origemChave = 'plataforma'): ChamadaIA
     {
         $custo = $this->calcular($uso);
 
@@ -35,6 +35,7 @@ final class CustoIA
             'relatorio_id' => $relatorioId,
             'finalidade' => $finalidade,
             'modelo' => $uso->modelo,
+            'origem_chave' => $origemChave,
             'tokens_entrada' => $uso->entrada,
             'tokens_cache_leitura' => $uso->cacheLeitura,
             'tokens_cache_escrita' => $uso->cacheEscrita,

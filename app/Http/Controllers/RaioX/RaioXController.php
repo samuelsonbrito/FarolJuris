@@ -37,6 +37,10 @@ class RaioXController extends Controller
             'relatorios' => RelatorioRaioXResource::collection($relatorios)->resolve($request),
             'ufs' => ConsultaRequest::UFS,
             'meses' => (int) config('raiox.meses'),
+            'chaveIA' => [
+                'obrigatoria' => $request->user()->externo,
+                'configurada' => $request->user()->temChaveIA(),
+            ],
         ]);
     }
 
@@ -44,6 +48,10 @@ class RaioXController extends Controller
     {
         $dados = $request->validated();
         $user = $request->user();
+
+        if ($user->precisaChaveIA()) {
+            return back()->withErrors(['oab' => 'Cadastre sua chave da Anthropic em Configurações → Chave da IA antes de pedir o Raio-X.']);
+        }
 
         $emAberto = $user->relatoriosRaioX()
             ->where('oab', $dados['oab'])

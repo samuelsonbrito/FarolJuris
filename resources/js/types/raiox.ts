@@ -38,12 +38,22 @@ export interface RelatorioRaioX {
     progresso: ProgressoRaioX | null;
     /** Tempo total do último processamento. */
     duracaoSegundos: number | null;
+    /** Motivo da falha que a conta pode ver (ex.: chave da IA recusada). */
+    erroUsuario: string | null;
     /** Só para o admin. */
-    usuario?: { id: number; nome: string; email: string };
+    usuario?: {
+        id: number;
+        nome: string;
+        email: string;
+        externo: boolean;
+        temChaveIA: boolean;
+    };
     pendentes?: number;
     erro?: string | null;
     ia?: {
         modelo: string | null;
+        /** De quem é a chave usada: da conta (`propria`) ou da plataforma. */
+        chave: 'propria' | 'plataforma' | null;
         tokensEntrada: number;
         tokensSaida: number;
         custoUsd: number;

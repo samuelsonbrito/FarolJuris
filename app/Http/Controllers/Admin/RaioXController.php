@@ -67,6 +67,10 @@ class RaioXController extends Controller
             return back()->withErrors(['relatorio' => 'Este Raio-X já está em processamento.']);
         }
 
+        if ($relatorio->user->precisaChaveIA()) {
+            return back()->withErrors(['relatorio' => "A conta {$relatorio->user->email} é externa e ainda não cadastrou a chave da Anthropic."]);
+        }
+
         $gerador->iniciar($relatorio);
         $rastreador->evento(TipoEvento::RAIOX_GERADO, ['relatorio_id' => $relatorio->id], $request->user(), $request);
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Geração iniciada. Acompanhe o andamento nesta lista.']);

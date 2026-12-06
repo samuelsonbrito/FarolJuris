@@ -1,15 +1,27 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { Search } from '@lucide/vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Search, UserPlus } from '@lucide/vue';
 import { ref } from 'vue';
 import AdminNav from '@/components/admin/AdminNav.vue';
 import EstadoVazio from '@/components/EstadoVazio.vue';
+import InputError from '@/components/InputError.vue';
 import Paginacao from '@/components/Paginacao.vue';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { visitarAdmin } from '@/lib/admin';
 import { formatarDataHora, formatarValor } from '@/lib/formatar';
-import type { UsuariosProps } from '@/types/admin';
+import type { UsuarioAdmin, UsuariosProps } from '@/types/admin';
 
 defineOptions({
     layout: {
@@ -24,6 +36,42 @@ const props = defineProps<UsuariosProps>();
 
 const carregando = ref(false);
 const q = ref(props.filtros.q ?? '');
+
+// Nova conta: o cadastro pelo site está fechado; o admin cria e passa a senha inicial.
+const novaAberta = ref(false);
+const nova = useForm({ nome: '', email: '', senha: '', externo: true });
+
+function gerarSenha() {
+    const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const bytes = crypto.getRandomValues(new Uint32Array(14));
+    nova.senha = Array.from(bytes, (b) => letras[b % letras.length]).join('');
+}
+
+function criarConta() {
+    nova.post(route('admin.usuarios.store'), {
+        preserveScroll: true,
+        onSuccess: () => {
+            nova.reset();
+            novaAberta.value = false;
+        },
+    });
+}
+
+function alternarExterno(u: UsuarioAdmin) {
+    const texto = u.externo
+        ? `${u.nome} passará a usar a chave da plataforma (o custo da IA fica com vocês). Confirmar?`
+        : `${u.nome} passará a usar a própria chave da Anthropic e precisará cadastrá-la para pedir Raio-X. Confirmar?`;
+
+    if (!window.confirm(texto)) {
+        return;
+    }
+
+    router.patch(
+        route('admin.usuarios.update', u.id),
+        { externo: !u.externo },
+        { preserveScroll: true },
+    );
+}
 
 function visitar(mudancas: Record<string, string | number | null> = {}) {
     visitarAdmin(
@@ -41,12 +89,97 @@ function visitar(mudancas: Record<string, string | number | null> = {}) {
         class="mx-auto flex w-full max-w-7xl flex-col gap-5 p-4 md:p-6"
         :class="carregando && 'opacity-60 transition-opacity'"
     >
-        <header>
-            <h1 class="text-2xl font-semibold tracking-tight">Usuários</h1>
-            <p class="text-sm text-muted-foreground">
-                Contas, uso de cada uma e último acesso. Totais de todo o
-                histórico.
-            </p>
+        <header class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight">Usuários</h1>
+                <p class="text-sm text-muted-foreground">
+                    Contas, uso de cada uma e último acesso. Totais de todo o
+                    histórico.
+                </p>
+            </div>
+
+            <Dialog v-model:open="novaAberta">
+                <DialogTrigger as-child>
+                    <Button data-testid="nova-conta">
+                        <UserPlus class="size-4" aria-hidden="true" />
+                        Nova conta
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <form class="grid gap-4" @submit.prevent="criarConta">
+                        <DialogHeader>
+                            <DialogTitle>Nova conta</DialogTitle>
+                            <DialogDescription>
+                                A conta já nasce com o e-mail confirmado. Passe
+                                o e-mail e a senha inicial para a pessoa; ela
+                                pode trocar a senha em Configurações →
+                                Segurança.
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div class="grid gap-1.5">
+                            <Label for="nova-nome">Nome</Label>
+                            <Input
+                                id="nova-nome"
+                                v-model="nova.nome"
+                                required
+                            />
+                            <InputError :message="nova.errors.nome" />
+                        </div>
+                        <div class="grid gap-1.5">
+                            <Label for="nova-email">E-mail</Label>
+                            <Input
+                                id="nova-email"
+                                v-model="nova.email"
+                                type="email"
+                                required
+                            />
+                            <InputError :message="nova.errors.email" />
+                        </div>
+                        <div class="grid gap-1.5">
+                            <Label for="nova-senha">Senha inicial</Label>
+                            <div class="flex gap-2">
+                                <Input
+                                    id="nova-senha"
+                                    v-model="nova.senha"
+                                    autocomplete="new-password"
+                                    class="font-mono"
+                                    required
+                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    @click="gerarSenha"
+                                    >Gerar</Button
+                                >
+                            </div>
+                            <InputError :message="nova.errors.senha" />
+                        </div>
+                        <label class="flex items-start gap-2 text-sm">
+                            <input
+                                v-model="nova.externo"
+                                type="checkbox"
+                                class="mt-0.5 size-4 accent-primary"
+                                data-testid="nova-externo"
+                            />
+                            <span>
+                                <span class="font-medium">Usuário externo</span>
+                                <span class="block text-muted-foreground">
+                                    Usa a própria chave da Anthropic no Raio-X
+                                    (a IA é paga pela conta dele). Sem marcar, a
+                                    IA usa a chave da plataforma.
+                                </span>
+                            </span>
+                        </label>
+
+                        <DialogFooter>
+                            <Button type="submit" :disabled="nova.processing">
+                                Criar conta
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </header>
 
         <AdminNav />
@@ -56,7 +189,7 @@ function visitar(mudancas: Record<string, string | number | null> = {}) {
                 v-for="(item, i) in [
                     ['Contas', totais.usuarios],
                     ['E-mail confirmado', totais.verificados],
-                    ['Com WhatsApp', totais.comWhatsapp],
+                    ['Externas', totais.externos],
                     ['Administradores', totais.admins],
                 ]"
                 :key="i"
@@ -99,6 +232,7 @@ function visitar(mudancas: Record<string, string | number | null> = {}) {
                 <thead class="border-b text-left text-xs text-muted-foreground">
                     <tr>
                         <th class="px-4 py-2.5 font-medium">Conta</th>
+                        <th class="px-4 py-2.5 font-medium">Chave da IA</th>
                         <th class="px-4 py-2.5 font-medium">Cadastro</th>
                         <th class="px-4 py-2.5 font-medium">Último acesso</th>
                         <th class="px-4 py-2.5 text-right font-medium">
@@ -143,6 +277,35 @@ function visitar(mudancas: Record<string, string | number | null> = {}) {
                             </div>
                             <div class="text-xs text-muted-foreground">
                                 {{ u.email }}
+                            </div>
+                        </td>
+                        <td class="px-4 py-2.5" data-testid="chave-conta">
+                            <div class="flex flex-col items-start gap-1">
+                                <span v-if="!u.externo" class="text-xs"
+                                    >Plataforma</span
+                                >
+                                <Badge
+                                    v-else
+                                    :variant="
+                                        u.temChaveIA ? 'outline' : 'destructive'
+                                    "
+                                    >{{
+                                        u.temChaveIA
+                                            ? 'Própria'
+                                            : 'Própria · não cadastrada'
+                                    }}</Badge
+                                >
+                                <button
+                                    type="button"
+                                    class="text-left text-xs text-muted-foreground underline-offset-2 hover:underline"
+                                    @click="alternarExterno(u)"
+                                >
+                                    {{
+                                        u.externo
+                                            ? 'Usar a da plataforma'
+                                            : 'Tornar externa'
+                                    }}
+                                </button>
                             </div>
                         </td>
                         <td class="px-4 py-2.5 whitespace-nowrap tabular-nums">

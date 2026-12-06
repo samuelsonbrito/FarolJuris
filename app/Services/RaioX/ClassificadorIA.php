@@ -11,6 +11,7 @@ use App\Enums\RaioX\GrupoOrigem;
 use App\Enums\RaioX\InstanciaDecisao;
 use App\Enums\RaioX\ResultadoDecisao;
 use App\Enums\RaioX\TemaRaioX;
+use App\Services\IA\ChaveIARecusadaException;
 use App\Services\RaioX\Contracts\ClassificadorDecisoes;
 use App\Services\RaioX\Contracts\ModeloLinguagem;
 use Carbon\CarbonImmutable;
@@ -75,6 +76,11 @@ final class ClassificadorIA implements ClassificadorDecisoes
         try {
             $resposta = $this->modelo->gerarJson(self::SISTEMA, $this->mensagem($contexto), self::esquema());
         } catch (AnthropicException $e) {
+            // Chave recusada ou sem crédito: os outros processos falhariam igual; o Raio-X para.
+            if ($recusa = ChaveIARecusadaException::de($e)) {
+                throw $recusa;
+            }
+
             report($e);
 
             return ClassificacaoData::falha('Falha ao consultar a IA: '.class_basename($e).'. Confira manualmente.')

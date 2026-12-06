@@ -19,7 +19,8 @@ use Illuminate\Validation\Rules\Password;
     {email : E-mail da nova conta}
     {--nome= : Nome (padrão: a parte do e-mail antes do @)}
     {--senha= : Senha (sem a opção, é pedida sem aparecer na tela)}
-    {--admin : Também dá acesso à área administrativa}')]
+    {--admin : Também dá acesso à área administrativa}
+    {--externo : Conta externa: usa a própria chave da Anthropic no Raio-X}')]
 #[Description('Cria uma conta (e-mail já confirmado), opcionalmente administradora')]
 class CriarUsuario extends Command
 {
@@ -51,6 +52,7 @@ class CriarUsuario extends Command
         $user->forceFill([
             'email_verified_at' => now(),
             'is_admin' => (bool) $this->option('admin'),
+            'externo' => (bool) $this->option('externo'),
         ])->save();
 
         $rastreador->evento(TipoEvento::USUARIO_CADASTRADO, ['via' => 'comando'], $user);
@@ -59,7 +61,7 @@ class CriarUsuario extends Command
             $rastreador->evento(TipoEvento::ADMIN_PROMOVIDO, ['via' => 'comando'], $user);
         }
 
-        $this->components->info("Conta criada: {$user->email}".($user->is_admin ? ' (administradora)' : '').'. Já pode entrar.');
+        $this->components->info("Conta criada: {$user->email}".($user->is_admin ? ' (administradora)' : '').($user->externo ? ' (externa: cadastra a própria chave da IA)' : '').'. Já pode entrar.');
 
         return self::SUCCESS;
     }
