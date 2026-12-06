@@ -233,6 +233,22 @@ const selectClass =
                             <p class="text-xs text-muted-foreground">
                                 {{ r.usuario?.email }}
                             </p>
+                            <Badge
+                                v-if="r.usuario?.externo"
+                                :variant="
+                                    r.usuario.temChaveIA
+                                        ? 'outline'
+                                        : 'destructive'
+                                "
+                                class="mt-1"
+                                data-testid="badge-chave-conta"
+                            >
+                                {{
+                                    r.usuario.temChaveIA
+                                        ? 'Externa · chave própria'
+                                        : 'Externa · sem chave'
+                                }}
+                            </Badge>
                         </td>
                         <td class="px-3 py-2">
                             <p>{{ r.oab }}/{{ r.uf }}</p>
@@ -299,6 +315,9 @@ const selectClass =
                         >
                             <template v-if="r.ia?.modelo">
                                 {{ r.ia.modelo }}<br />
+                                <template v-if="r.ia.chave === 'propria'"
+                                    >pago pela conta<br
+                                /></template>
                                 {{
                                     (
                                         (r.ia.tokensEntrada +

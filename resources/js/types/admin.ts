@@ -157,6 +157,9 @@ export interface UsuarioAdmin {
     nome: string;
     email: string;
     admin: boolean;
+    /** Conta externa: usa a própria chave da Anthropic no Raio-X. */
+    externo: boolean;
+    temChaveIA: boolean;
     verificado: boolean;
     whatsapp: boolean;
     cadastro: string;
@@ -175,6 +178,7 @@ export interface UsuariosProps {
         verificados: number;
         admins: number;
         comWhatsapp: number;
+        externos: number;
     };
     usuarios: Paginado<UsuarioAdmin>;
 }

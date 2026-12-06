@@ -75,6 +75,25 @@ liberar (com aviso de prévia). Gerar de novo apaga a coleta e a classificação
   Raio-X e por chamada, tokens, falhas, gasto por dia, por Raio-X e a lista de chamadas. A lista de pedidos do Raio-X
   também mostra quanto cada um custou.
 
+## Chave da IA por conta (contas externas)
+
+- Conta **externa** (`users.externo`, marcada pelo admin) usa a **própria chave da Anthropic**: o custo da IA vai para a
+  conta dela, não para a plataforma. Conta interna usa a `ANTHROPIC_API_KEY` do servidor. Não é cobrança (ainda não é
+  SaaS): é só de quem é a chave.
+- A conta cadastra a chave em **Configurações → Chave da IA** (`chave-ia.edit|update|destroy`, `settings/ChaveIA.vue`).
+  Antes de salvar, `Contracts\VerificadorChaveIA` consulta o modelo configurado (`GET /v1/models/{modelo}`, sem gastar
+  tokens); com `RAIOX_IA_DRIVER=fake` aceita qualquer chave. O saldo de crédito não é conferido nessa hora.
+- A chave fica em `users.chave_ia` cifrada com a `APP_KEY` (cast `encrypted`, oculta na serialização); a tela só recebe
+  os 4 últimos caracteres (`chave_ia_final`). **Trocar a `APP_KEY` invalida as chaves salvas**: as contas precisam
+  cadastrar de novo.
+- Conta externa sem chave não pede Raio-X (aviso na tela) e o admin não consegue gerar o dela.
+- `FabricaClassificador` escolhe a chave de cada Raio-X: a da conta, se houver, senão a da plataforma. O relatório
+  guarda `ia_chave` (`propria|plataforma`) e cada chamada guarda `ia_chamadas.origem_chave`.
+- Se a Anthropic recusar a chave (401/403, 402 ou "sem crédito"), `ClassificadorIA` lança `ChaveIARecusadaException`:
+  a tarefa cancela o lote, o Raio-X vai para **Falhou** e a conta vê o motivo (`erro_usuario`) com o caminho para
+  trocar a chave. Os demais processos nem chamam a IA.
+- O painel de custos mostra quanto foi pago pelas contas (chave própria) e quanto pela plataforma.
+
 ## Métricas (`MetricasRaioX`)
 
 - Cada processo conta uma vez, pela decisão mais recente do período, lida do lado do cliente.
@@ -117,6 +136,6 @@ centenas de chamadas por OAB (só processos com decisão), cada uma com poucos m
 
 - Publicações, processos e classificações ficam em `raiox_*` e somem com o relatório e com a conta
   (FK em cascata). O relatório só aparece para o dono depois de liberado.
-- O texto das decisões vai para a API da Anthropic para classificação.
+- O texto das decisões vai para a API da Anthropic para classificação (pela chave da conta, quando ela tem uma).
 - Os números são ferramenta de gestão interna; taxas de êxito não devem ser usadas em anúncios
   (Provimento 205/2021). O relatório diz isso no fim.

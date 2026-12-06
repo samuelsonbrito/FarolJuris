@@ -23,6 +23,10 @@ const sidebarNavItems: NavItem[] = [
         title: 'Aparência',
         href: editAppearance(),
     },
+    {
+        title: 'Chave da IA',
+        href: route('chave-ia.edit'),
+    },
 ];
 
 const { isCurrentOrParentUrl } = useCurrentUrl();

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\ChaveIAController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -24,6 +25,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
+
+    // Chave da Anthropic da própria conta (Raio-X com a IA paga pela conta).
+    Route::get('settings/chave-ia', [ChaveIAController::class, 'edit'])->name('chave-ia.edit');
+    Route::put('settings/chave-ia', [ChaveIAController::class, 'update'])->middleware('throttle:10,1')->name('chave-ia.update');
+    Route::delete('settings/chave-ia', [ChaveIAController::class, 'destroy'])->name('chave-ia.destroy');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

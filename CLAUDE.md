@@ -40,7 +40,7 @@ php artisan djen:diagnostico [--sem-api]               # banco, cache, fila, e-m
 php artisan djen:verificar-filtros --oab=X --uf=UF [--processo= --parte= --advogado=]  # confere na API real se cada filtro filtra
 php artisan migrate --seed                            # usuária demo@faroljuris.test / password (não roda em produção)
 php artisan admin:promover email@x.com [--remover]  # acesso a /admin (seeder: admin@faroljuris.test / password)
-php artisan usuario:criar email@x.com [--nome=] [--admin]  # cria conta confirmada (cadastro pelo site fechado)
+php artisan usuario:criar email@x.com [--nome=] [--admin] [--externo]  # cria conta confirmada (cadastro pelo site fechado)
 php artisan djen:capturar-fixture --oab=12345 --uf=AM   # salva resposta REAL (precisa de IP no Brasil)
 php artisan djen:capturar-fixture --endpoint=comunicacao/tribunal --saida=tests/Fixtures/djen/tribunais.json
 
@@ -200,6 +200,10 @@ Ao final de cada fase: Pest, Vitest, Pint, `vp check`, `vue-tsc`, `npm run build
   Testes usam o driver `fake` (phpunit.xml) e um `ModeloLinguagem` falso; nunca chamam a API.
 - Progresso: tempos/contadores por etapa em `raiox_relatorios` (`iniciado_em`, `coleta_concluida_em`, páginas, classificados);
   `ProgressoRaioX` estima % e tempo restante pelo ritmo dos últimos Raio-X (barra `raiox/BarraProgresso`, polling de 4 s).
+- Chave por conta (BYOK): conta `users.externo` usa a própria chave da Anthropic (Configurações → Chave da IA,
+  `users.chave_ia` cifrada, só os 4 últimos na tela, verificada por `VerificadorChaveIA`); sem chave não pede Raio-X.
+  `FabricaClassificador` escolhe a chave (`raiox_relatorios.ia_chave`, `ia_chamadas.origem_chave`); chave recusada ou sem
+  crédito → `ChaveIARecusadaException`, lote cancelado, Falhou com `erro_usuario`. Trocar a APP_KEY invalida as chaves.
 - Custos de IA: `ia_chamadas` (`ChamadaIA`, tokens por tipo, `custo_usd`, cotação, `custo_brl`) gravada a cada chamada por
   `App\Services\IA\CustoIA` (preços em `raiox.custos.precos`, cotação `RAIOX_COTACAO_USD_BRL`); painel `admin.custos-ia`.
 - `MetricasRaioX`: taxa = (êxito + parcial) ÷ decididos (sem conferência); custo por êxito. Planilha `PlanilhaRaioX`,
@@ -277,7 +281,8 @@ Ao final de cada fase: Pest, Vitest, Pint, `vp check`, `vue-tsc`, `npm run build
 - Nos testes `Unit` o rastreio fica desligado (`tests/Pest.php`): eles não limpam o banco.
 - **Cadastro fechado** por padrão (`config('app.cadastro_aberto')`, `APP_CADASTRO_ABERTO=false`):
   `registerView` → 404, `CreateNewUser` → 403, prop compartilhada `cadastroAberto` esconde
-  "Criar conta" (PublicLayout, Login). Contas pelo comando `usuario:criar`. No `phpunit.xml` o
+  "Criar conta" (PublicLayout, Login). Contas pelo comando `usuario:criar [--externo]` ou por "Nova conta" em
+  `/admin/usuarios` (`Admin\ContasController`; nunca admin). No `phpunit.xml` o
   cadastro fica aberto (telas do kit); `tests/Feature/Auth/CadastroFechadoTest.php` fecha por config.
 - Detalhes: `docs/11-administracao-e-rastreio.md`.
 

@@ -26,6 +26,7 @@ interface Chamada {
     quando: string;
     relatorio: { id: number; oab: string } | null;
     modelo: string;
+    origemChave: 'propria' | 'plataforma';
     tokensEntrada: number;
     tokensCacheLeitura: number;
     tokensCacheEscrita: number;
@@ -68,6 +69,8 @@ const props = defineProps<{
         falhas: number;
         semPreco: number;
         duracaoMediaMs: number | null;
+        /** Chamadas feitas com a chave da própria conta (não pagas pela plataforma). */
+        pagoPelasContas: { chamadas: number; usd: number; brl: number };
     };
     porDia: { data: string; chamadas: number; usd: number; brl: number }[];
     porRelatorio: {
@@ -249,6 +252,25 @@ const usd4 = (v: number | null) =>
                 </dd>
             </div>
         </dl>
+
+        <p
+            v-if="resumo.pagoPelasContas.chamadas > 0"
+            class="rounded-lg border p-3 text-sm text-muted-foreground"
+            data-testid="pago-pelas-contas"
+        >
+            Dos valores acima,
+            <strong class="text-foreground">{{
+                formatarValor(resumo.pagoPelasContas.brl, 'brl')
+            }}</strong>
+            ({{ formatarValor(resumo.pagoPelasContas.usd, 'usd') }}, em
+            {{ formatarValor(resumo.pagoPelasContas.chamadas) }} chamadas) foram
+            pagos pelas próprias contas, com a chave da Anthropic delas. A
+            plataforma pagou
+            <strong class="text-foreground">{{
+                formatarValor(resumo.brl - resumo.pagoPelasContas.brl, 'brl')
+            }}</strong
+            >.
+        </p>
 
         <p
             v-if="resumo.semPreco > 0"
@@ -471,7 +493,14 @@ const usd4 = (v: number | null) =>
                                     >—</span
                                 >
                             </td>
-                            <td class="px-3 py-2 text-xs">{{ c.modelo }}</td>
+                            <td class="px-3 py-2 text-xs">
+                                {{ c.modelo }}
+                                <span
+                                    v-if="c.origemChave === 'propria'"
+                                    class="block text-muted-foreground"
+                                    >chave da conta</span
+                                >
+                            </td>
                             <td class="px-3 py-2 text-right tabular-nums">
                                 {{ formatarValor(c.tokensEntrada) }}
                             </td>

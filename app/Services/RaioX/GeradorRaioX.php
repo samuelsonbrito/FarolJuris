@@ -15,8 +15,8 @@ use App\Models\RaioX\ProcessoRaioX;
 use App\Models\RaioX\PublicacaoRaioX;
 use App\Models\RaioX\RelatorioRaioX;
 use App\Services\Djen\Contracts\ComunicacaoGateway;
+use App\Services\IA\ChaveIARecusadaException;
 use App\Services\IA\CustoIA;
-use App\Services\RaioX\Contracts\ClassificadorDecisoes;
 use App\Support\CapitaisUf;
 use App\Support\Oab;
 use Illuminate\Bus\Batch;
@@ -33,7 +33,7 @@ final class GeradorRaioX
 {
     public function __construct(
         private readonly ComunicacaoGateway $gateway,
-        private readonly ClassificadorDecisoes $classificador,
+        private readonly FabricaClassificador $classificadores,
         private readonly CustoIA $custos,
     ) {}
 
@@ -60,7 +60,9 @@ final class GeradorRaioX
                 'classificados' => 0,
                 'liberado_em' => null,
                 'liberado_por' => null,
-                'ia_modelo' => $this->classificador->modelo(),
+                'ia_modelo' => $this->classificadores->para($relatorio)->modelo(),
+                'ia_chave' => $this->classificadores->origem($relatorio),
+                'erro_usuario' => null,
             ]);
         });
 
@@ -213,7 +215,8 @@ final class GeradorRaioX
             ->values()
             ->all();
 
-        $classificacao = $this->classificador->classificar(new ContextoProcesso(
+        // Pode lançar ChaveIARecusadaException (chave da conta recusada): a tarefa para o Raio-X.
+        $classificacao = $this->classificadores->para($relatorio)->classificar(new ContextoProcesso(
             numeroProcesso: $processo->numero_processo,
             tribunal: $processo->tribunal,
             oab: $relatorio->oab,
@@ -227,7 +230,7 @@ final class GeradorRaioX
 
         // Custo da chamada (tokens, dólar e real) para o painel de custos de IA.
         if ($classificacao->uso !== null) {
-            $this->custos->registrar($classificacao->uso, $relatorio->id);
+            $this->custos->registrar($classificacao->uso, $relatorio->id, origemChave: $relatorio->ia_chave ?? FabricaClassificador::CHAVE_PLATAFORMA);
         }
 
         RelatorioRaioX::query()->whereKey($relatorio->id)->update([
@@ -300,12 +303,29 @@ final class GeradorRaioX
         }
     }
 
-    public function falhar(int $relatorioId, string $mensagem): void
+    /** @param  string|null  $mensagemUsuario  Explicação que a própria conta pode ver (ex.: chave recusada). */
+    public function falhar(int $relatorioId, string $mensagem, ?string $mensagemUsuario = null): void
     {
         RelatorioRaioX::query()->whereKey($relatorioId)->update([
             'status' => StatusRaioX::Falhou,
             'etapa' => null,
             'erro' => mb_substr($mensagem, 0, 1000),
+            'erro_usuario' => $mensagemUsuario !== null ? mb_substr($mensagemUsuario, 0, 1000) : null,
         ]);
+    }
+
+    /** A Anthropic recusou a chave da conta: para tudo e explica como resolver. */
+    public function falharPorChave(int $relatorioId, ChaveIARecusadaException $e): void
+    {
+        $relatorio = RelatorioRaioX::query()->find($relatorioId);
+        $propria = $relatorio?->ia_chave === FabricaClassificador::CHAVE_PROPRIA;
+
+        $this->falhar(
+            $relatorioId,
+            $e->getMessage().($propria ? ' (chave da conta)' : ' (chave da plataforma, ANTHROPIC_API_KEY)'),
+            $propria
+                ? $e->getMessage().' Atualize a chave em Configurações → Chave da IA e peça para gerar de novo.'
+                : 'Não foi possível concluir a análise agora. Nossa equipe já foi avisada.',
+        );
     }
 }

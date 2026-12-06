@@ -33,6 +33,9 @@ class CustosIAController extends Controller
             coalesce(sum(custo_usd), 0) as usd,
             coalesce(sum(custo_brl), 0) as brl,
             count(*) filter (where resultado <> \'ok\') as falhas,
+            count(*) filter (where origem_chave = \'propria\') as chamadas_contas,
+            coalesce(sum(custo_usd) filter (where origem_chave = \'propria\'), 0) as usd_contas,
+            coalesce(sum(custo_brl) filter (where origem_chave = \'propria\'), 0) as brl_contas,
             count(*) filter (where custo_usd is null) as sem_preco,
             avg(duracao_ms) as duracao_media
         ')->first();
@@ -81,6 +84,12 @@ class CustosIAController extends Controller
                 'mediaBrlPorChamada' => $chamadas > 0 ? round((float) $t->brl / $chamadas, 6) : null,
                 'mediaBrlPorRelatorio' => $relatorios > 0 ? round((float) $t->brl / $relatorios, 4) : null,
                 'falhas' => (int) $t->falhas,
+                // Chamadas com a chave da própria conta (BYOK): quem pagou foi a conta, não a plataforma.
+                'pagoPelasContas' => [
+                    'chamadas' => (int) $t->chamadas_contas,
+                    'usd' => round((float) $t->usd_contas, 4),
+                    'brl' => round((float) $t->brl_contas, 4),
+                ],
                 'semPreco' => (int) $t->sem_preco,
                 'duracaoMediaMs' => $t->duracao_media !== null ? (int) round((float) $t->duracao_media) : null,
             ],
@@ -106,6 +115,7 @@ class CustosIAController extends Controller
                     'quando' => self::quando($c->created_at),
                     'relatorio' => $c->relatorio ? ['id' => $c->relatorio->id, 'oab' => "{$c->relatorio->oab}/{$c->relatorio->uf}"] : null,
                     'modelo' => $c->modelo,
+                    'origemChave' => $c->origem_chave,
                     'tokensEntrada' => $c->tokens_entrada,
                     'tokensCacheLeitura' => $c->tokens_cache_leitura,
                     'tokensCacheEscrita' => $c->tokens_cache_escrita,
