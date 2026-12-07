@@ -268,7 +268,7 @@ Ao final de cada fase: Pest, Vitest, Pint, `vp check`, `vue-tsc`, `npm run build
 ## Área administrativa e rastreio
 
 - `/admin` (`admin.*`): `auth` + `verified` + `can:admin` (gate sobre `users.is_admin`, dado só por
-  `admin:promover`). Telas `Admin/{Dashboard,Buscas,Atividade,Usuarios,ChamadasCnj}`; período na URL
+  `admin:promover`). Telas `Admin/{Dashboard,Buscas,Atividade,Usuarios,ContasExternas,ChamadasCnj,CustosIA,RaioX}`; período na URL
   (`App\Support\Admin\Periodo`: hoje|7d|30d|90d|personalizado, dias no fuso de exibição).
 - Rastreio via `App\Services\Rastreio\Rastreador` (nunca lança; `DJEN_RASTREIO_ATIVO`):
   `search_logs` (ConsultaController), `djen_api_calls` (evento `ChamadaDjenConcluida` do DjenClient;
@@ -282,7 +282,8 @@ Ao final de cada fase: Pest, Vitest, Pint, `vp check`, `vue-tsc`, `npm run build
 - **Cadastro fechado** por padrão (`config('app.cadastro_aberto')`, `APP_CADASTRO_ABERTO=false`):
   `registerView` → 404, `CreateNewUser` → 403, prop compartilhada `cadastroAberto` esconde
   "Criar conta" (PublicLayout, Login). Contas pelo comando `usuario:criar [--externo]` ou por "Nova conta" em
-  `/admin/usuarios` (`Admin\ContasController`; nunca admin). No `phpunit.xml` o
+  `/admin/usuarios` (`Admin\ContasController`; nunca admin). Menu **Contas externas** (`admin.contas-externas`,
+  aba do admin e item do menu lateral): cadastra conta externa e lista a situação da chave e dos Raio-X. No `phpunit.xml` o
   cadastro fica aberto (telas do kit); `tests/Feature/Auth/CadastroFechadoTest.php` fecha por config.
 - Detalhes: `docs/11-administracao-e-rastreio.md`.
 

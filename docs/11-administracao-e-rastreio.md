@@ -20,7 +20,8 @@ php artisan usuario:criar pessoa@exemplo.com --admin     # cria a conta já como
 ```
 
 Com o cadastro pelo site fechado (`APP_CADASTRO_ABERTO=false`, o padrão), novas contas nascem pelo
-`usuario:criar` ou pelo botão **Nova conta** em `/admin/usuarios` (`admin.usuarios.store`): nome, e-mail, senha
+`usuario:criar`, pelo menu **Contas externas** (`/admin/contas-externas`, `admin.contas-externas`; também no menu
+lateral do admin) ou pelo botão **Nova conta** em `/admin/usuarios` (`admin.usuarios.store`): nome, e-mail, senha
 inicial (o admin passa para a pessoa) e "Usuário externo". A conta já nasce com e-mail confirmado e nunca como
 administradora. Conta externa usa a própria chave da Anthropic no Raio-X (ver `docs/15-raio-x.md`); a lista mostra
 a situação da chave e alterna externa × interna (`admin.usuarios.update`).
@@ -33,13 +34,14 @@ No ambiente local, o seeder cria `admin@faroljuris.test` / `password` (não roda
 
 ## Telas
 
-| Rota                   | Nome              | O que mostra                                                                                                                                                                           |
-| ---------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /admin`           | `admin.dashboard` | Indicadores do período, buscas e visitantes por dia, resultado, critério, horário, termos, tribunais, UFs, dispositivos, navegadores, origem do tráfego, páginas e saúde da API do CNJ |
-| `GET /admin/buscas`    | `admin.buscas`    | Cada busca: quando, filtros, resultado, tempo (e se veio do cache), quem (usuário ou visitante pseudonimizado) e dispositivo                                                           |
-| `GET /admin/atividade` | `admin.atividade` | Trilha de eventos, com contagem por tipo e filtro por usuário                                                                                                                          |
-| `GET /admin/usuarios`  | `admin.usuarios`  | Contas, com chave da IA (plataforma ou própria), alvos, alertas, buscas, exportações e último acesso; cria contas                                                                      |
-| `GET /admin/cnj`       | `admin.cnj`       | Cada requisição real à Comunica API: origem, parâmetros, resultado, latência, itens e limite restante                                                                                  |
+| Rota                         | Nome                    | O que mostra                                                                                                                                                                           |
+| ---------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /admin`                 | `admin.dashboard`       | Indicadores do período, buscas e visitantes por dia, resultado, critério, horário, termos, tribunais, UFs, dispositivos, navegadores, origem do tráfego, páginas e saúde da API do CNJ |
+| `GET /admin/buscas`          | `admin.buscas`          | Cada busca: quando, filtros, resultado, tempo (e se veio do cache), quem (usuário ou visitante pseudonimizado) e dispositivo                                                           |
+| `GET /admin/atividade`       | `admin.atividade`       | Trilha de eventos, com contagem por tipo e filtro por usuário                                                                                                                          |
+| `GET /admin/usuarios`        | `admin.usuarios`        | Contas, com chave da IA (plataforma ou própria), alvos, alertas, buscas, exportações e último acesso; cria contas                                                                      |
+| `GET /admin/contas-externas` | `admin.contas-externas` | Contas externas: cadastro (já externa, com a mensagem de acesso pronta para copiar), situação da chave da IA, Raio-X pedidos e último acesso                                           |
+| `GET /admin/cnj`             | `admin.cnj`             | Cada requisição real à Comunica API: origem, parâmetros, resultado, latência, itens e limite restante                                                                                  |
 
 Todas aceitam o período na URL (`?periodo=hoje|7d|30d|90d` ou
 `?periodo=personalizado&inicio=AAAA-MM-DD&fim=AAAA-MM-DD`, até 366 dias). Os dias são de

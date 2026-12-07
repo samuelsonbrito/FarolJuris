@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { FileDown, Radar, ScanSearch, Search, ShieldCheck } from '@lucide/vue';
+import {
+    FileDown,
+    KeyRound,
+    Radar,
+    ScanSearch,
+    Search,
+    ShieldCheck,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -51,6 +58,11 @@ const mainNavItems = computed<NavItem[]>(() =>
                   title: 'Administração',
                   href: route('admin.dashboard'),
                   icon: ShieldCheck,
+              },
+              {
+                  title: 'Contas externas',
+                  href: route('admin.contas-externas'),
+                  icon: KeyRound,
               },
           ]
         : itensBase,

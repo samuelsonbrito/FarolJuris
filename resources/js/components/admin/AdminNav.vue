@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import {
     Activity,
     CircleDollarSign,
+    KeyRound,
     LayoutDashboard,
     ScanSearch,
     Search,
@@ -31,6 +32,12 @@ const abas = [
         rota: 'admin.usuarios',
         titulo: 'Usuários',
         icone: Users,
+        comPeriodo: false,
+    },
+    {
+        rota: 'admin.contas-externas',
+        titulo: 'Contas externas',
+        icone: KeyRound,
         comPeriodo: false,
     },
     {
