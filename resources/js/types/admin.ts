@@ -207,3 +207,17 @@ export interface ChamadasCnjProps {
     resumo: ResumoCnj & { total: number };
     chamadas: Paginado<ChamadaCnj>;
 }
+
+/** Admin/ContasExternas (App\Http\Controllers\Admin\ContasExternasController) */
+export interface ContaExterna {
+    id: number;
+    nome: string;
+    email: string;
+    /** Só os 4 últimos caracteres da chave da Anthropic; nulo se não cadastrou. */
+    chaveFinal: string | null;
+    chaveVerificadaEm: string | null;
+    raiox: number;
+    ultimoRaioX: { oab: string; status: string; statusRotulo: string } | null;
+    cadastro: string;
+    ultimoAcesso: string | null;
+}
