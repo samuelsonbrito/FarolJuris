@@ -340,6 +340,9 @@ retenção) e driver do WhatsApp (`log`).
   Sail) e CI (service `postgres:18-alpine`). Padrão do `config/database.php` é
   `pgsql`. Pode usar recursos do Postgres (jsonb, índices parciais, `ILIKE`).
 - `withoutVite()` no `TestCase`: testes de back não dependem do build.
+- **Segurança das dependências**: `composer audit` e `npm audit` devem ficar zerados. `overrides` no
+  `package.json` fixam `minimatch`/`glob` corrigidos (vêm só de `@vue/test-utils` → `js-beautify`, em dev;
+  o `glob` só é usado pelo CLI do js-beautify). Prefira versões publicadas há pelo menos uma semana.
 - **Geobloqueio do CNJ**: a Comunica API responde 403 (CloudFront) para IPs
   fora do Brasil. Produção e workers de monitoramento precisam de IP brasileiro.
 

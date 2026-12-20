@@ -52,11 +52,10 @@ function excluirTudo() {
     <div class="grid gap-5">
         <div class="text-sm text-muted-foreground">
             Verificamos seus alvos todos os dias às
-            <strong class="text-foreground">{{ preferencias.horario }}</strong
-            >, olhando os últimos {{ preferencias.diasAnteriores }} dias. Os
-            avisos vão para
-            <strong class="text-foreground">{{ preferencias.email }}</strong
-            >.
+            <strong class="text-foreground">{{ preferencias.horario }}</strong>,
+            olhando os últimos {{ preferencias.diasAnteriores }} dias. Os avisos
+            vão para
+            <strong class="text-foreground">{{ preferencias.email }}</strong>.
         </div>
 
         <form class="grid gap-2" @submit.prevent="salvar">
