@@ -142,9 +142,8 @@ function remover() {
             <p>
                 A chave é guardada cifrada e nunca é mostrada de novo (só os 4
                 últimos caracteres). O Raio-X usa o modelo
-                <code class="text-xs">{{ modelo }}</code
-                >. Se a chave for recusada ou ficar sem crédito, o Raio-X para e
-                avisa aqui.
+                <code class="text-xs">{{ modelo }}</code>. Se a chave for
+                recusada ou ficar sem crédito, o Raio-X para e avisa aqui.
             </p>
         </div>
     </div>
