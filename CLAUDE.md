@@ -343,6 +343,8 @@ retenção) e driver do WhatsApp (`log`).
 - **Segurança das dependências**: `composer audit` e `npm audit` devem ficar zerados. `overrides` no
   `package.json` fixam `minimatch`/`glob` corrigidos (vêm só de `@vue/test-utils` → `js-beautify`, em dev;
   o `glob` só é usado pelo CLI do js-beautify). Prefira versões publicadas há pelo menos uma semana.
+  Exceções conscientes ficam em `config.audit.ignore` do `composer.json`, com o motivo (hoje: Embed do
+  CommonMark, que o app não usa; atualizar para a 2.12+ quando ela tiver uma semana).
 - **Geobloqueio do CNJ**: a Comunica API responde 403 (CloudFront) para IPs
   fora do Brasil. Produção e workers de monitoramento precisam de IP brasileiro.
 
