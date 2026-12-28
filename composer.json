@@ -109,6 +109,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-xfng-ksst-nh51": "league/commonmark: DoS na extensão Embed, que o app não usa (só o Markdown dos e-mails do Laravel). A correção (2.12.0) saiu em 28/12/2026; atualizar quando tiver ao menos uma semana."
+            }
         }
     },
     "minimum-stability": "stable",
